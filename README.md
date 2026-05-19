@@ -38,6 +38,8 @@ For a static production export, set `NEXT_PUBLIC_CHAT_API_ORIGIN` if the deploye
 - Next.js 16.2.6, App Router, static export.
 - React 19.2.6.
 - Tailwind CSS 4.3.0.
+- HeroUI 3.0.5.
+- next-themes 0.4.6.
 - Framer Motion 12.39.0.
 - lucide-react 1.16.0.
 - node-forge 1.4.0 for backend-compatible legacy RSA.

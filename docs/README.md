@@ -26,6 +26,8 @@ POST https://chat.capitalist.net/room
 - Static export через `output: "export"`; проект не должен зависеть от backend/API routes.
 - React актуальной стабильной ветки, устанавливается и фиксируется вместе с Next.js.
 - Tailwind CSS для layout, spacing, typography, responsive states и визуальной системы.
+- HeroUI для базовых controls, темизации и доступных интерактивных элементов.
+- `next-themes` для переключения светлой/темной темы через class strategy.
 - `lucide-react` для иконок.
 - Framer Motion только для сдержанных transitions: вход сообщений, переключение protocol inspector, изменение статуса сессии.
 - Без shadcn/ui и тяжелого UI-kit на старте; интерфейс собирается как кастомная рабочая поверхность чата.
@@ -53,6 +55,9 @@ next: 16.2.6
 react: 19.2.6
 react-dom: 19.2.6
 tailwindcss: 4.3.0
+@heroui/react: 3.0.5
+@heroui/styles: 3.0.5
+next-themes: 0.4.6
 framer-motion: 12.39.0
 lucide-react: 1.16.0
 node-forge: 1.4.0
