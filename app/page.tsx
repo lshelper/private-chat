@@ -228,7 +228,7 @@ export default function Home() {
 
         <ChatTranscript messages={chat.messages} />
 
-        <form className="shrink-0 border-t border-[var(--line)] bg-[color:var(--panel)]/80 p-4" onSubmit={submitMessage}>
+        <form className="shrink-0 border-t border-[var(--line)] bg-[color:var(--panel)]/80 px-4 pt-4 pb-6" onSubmit={submitMessage}>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
             <TextArea
               className="h-11 max-h-11 min-h-11 resize-none overflow-y-auto"
