@@ -1,6 +1,18 @@
 "use client";
 
-import { Alert, Button, Chip, Input, ListBox, ListBoxItem, Select, Switch, TextArea } from "@heroui/react";
+import {
+  Alert,
+  Button,
+  Chip,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Select,
+  Switch,
+  TextArea,
+  TextField,
+} from "@heroui/react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
@@ -137,7 +149,8 @@ export default function Home() {
         </header>
 
         <form className="space-y-4" onSubmit={submitLogin}>
-          <Field label="Ваше имя">
+          <TextField fullWidth variant="secondary">
+            <Label>Ваше имя</Label>
             <Input
               autoComplete="username"
               className="h-9 min-h-9"
@@ -147,9 +160,10 @@ export default function Home() {
               disabled={chat.connected || busy}
               onChange={(event) => setUsername(event.target.value)}
             />
-          </Field>
+          </TextField>
 
-          <Field label="Комната">
+          <TextField fullWidth variant="secondary">
+            <Label>Комната</Label>
             <Input
               autoComplete="off"
               className="h-9 min-h-9"
@@ -160,9 +174,10 @@ export default function Home() {
               onChange={(event) => setRoom(event.target.value)}
               placeholder="support-room"
             />
-          </Field>
+          </TextField>
 
-          <Field label="Пароль">
+          <TextField fullWidth variant="secondary">
+            <Label>Пароль</Label>
             <Input
               autoComplete="current-password"
               className="h-9 min-h-9"
@@ -174,9 +189,10 @@ export default function Home() {
               type="password"
               placeholder="Опционально"
             />
-          </Field>
+          </TextField>
 
-          <Field label="RSA key size">
+          <div className="space-y-1.5">
+            <Label className="block w-full text-sm font-medium">RSA key size</Label>
             <Select
               aria-label="RSA key size"
               fullWidth
@@ -199,7 +215,7 @@ export default function Home() {
                 </ListBox>
               </Select.Popover>
             </Select>
-          </Field>
+          </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Button fullWidth isDisabled={!canLogin} type="submit" variant="primary">
@@ -363,15 +379,6 @@ function ThemeToggle() {
     >
       {mounted && isDark ? <Sun size={16} /> : <Moon size={16} />}
     </Button>
-  );
-}
-
-function Field({ children, label }: { children: React.ReactNode; label: string }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-xs font-bold uppercase text-[var(--muted)]">{label}</span>
-      {children}
-    </label>
   );
 }
 
