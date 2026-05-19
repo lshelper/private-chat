@@ -228,7 +228,7 @@ export default function Home() {
               size="sm"
               onChange={setAutoScroll}
             >
-              {autoScroll ? "Автоскролл вкл" : "Автоскролл выкл"}
+              Автоскролл
             </Switch>
             <Chip color={autoScroll ? "success" : "default"} size="sm" variant="soft">
               {autoScroll ? "Вкл" : "Выкл"}
