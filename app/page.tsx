@@ -140,7 +140,8 @@ export default function Home() {
           <Field label="Ваше имя">
             <Input
               autoComplete="username"
-              className="field"
+              className="h-9 min-h-9"
+              fullWidth
               variant="secondary"
               value={username}
               disabled={chat.connected || busy}
@@ -151,7 +152,8 @@ export default function Home() {
           <Field label="Комната">
             <Input
               autoComplete="off"
-              className="field"
+              className="h-9 min-h-9"
+              fullWidth
               variant="secondary"
               value={room}
               disabled={chat.connected || busy}
@@ -163,7 +165,8 @@ export default function Home() {
           <Field label="Пароль">
             <Input
               autoComplete="current-password"
-              className="field"
+              className="h-9 min-h-9"
+              fullWidth
               variant="secondary"
               value={password}
               disabled={chat.connected || busy}

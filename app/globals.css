@@ -97,20 +97,6 @@ select:focus-visible {
   overflow: hidden;
 }
 
-.field {
-  width: 100%;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 8px;
-  padding: 10px 11px;
-  color: var(--foreground);
-}
-
-.field:disabled {
-  background: color-mix(in srgb, var(--panel) 82%, var(--line));
-  color: var(--muted);
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
