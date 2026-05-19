@@ -1,13 +1,13 @@
 import type { ProtocolType, RoomRequest } from "@/types/chat";
 
-const DEFAULT_ORIGIN = "https://chat.capitalist.net";
-
 export function getChatApiOrigin(): string {
-  return (process.env.NEXT_PUBLIC_CHAT_API_ORIGIN || DEFAULT_ORIGIN).replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_CHAT_API_ORIGIN || "").replace(/\/$/, "");
 }
 
 export function getRoomEndpoint(): string {
-  return `${getChatApiOrigin()}/room`;
+  const origin = getChatApiOrigin();
+
+  return origin ? `${origin}/room` : "/room";
 }
 
 export async function postRoom<T>(payload: RoomRequest): Promise<T> {

@@ -40,11 +40,11 @@ POST https://chat.capitalist.net/room
 Backend target:
 
 - UI должен сразу отправлять реальные запросы в backend `chat.capitalist.net`.
-- Базовый домен backend должен быть env-настройкой, например `NEXT_PUBLIC_CHAT_API_ORIGIN`.
-- Значение по умолчанию для production-like режима: `https://chat.capitalist.net`.
-- Endpoint вычисляется как `${NEXT_PUBLIC_CHAT_API_ORIGIN}/room`.
-- Для локальных/тестовых стендов домен можно переопределить без изменения кода.
-- При запуске с `localhost` production backend сейчас блокирует browser `fetch` по CORS: для прямого клиента нужен разрешенный origin или CORS-настройка на backend/Cloudflare.
+- По умолчанию browser-клиент ходит на same-origin endpoint `/room`, без домена.
+- В `next dev` endpoint `/room` проксируется на `CHAT_DEV_PROXY_TARGET`, по умолчанию `https://chat.capitalist.net`.
+- Это позволяет спокойно тестировать локально без browser CORS.
+- Для статического production export можно задать `NEXT_PUBLIC_CHAT_API_ORIGIN`, если deployed origin не предоставляет собственный `/room` proxy.
+- Для локальных/тестовых стендов backend target можно переопределить через env без изменения кода.
 
 Фактически установленные версии UI stack:
 

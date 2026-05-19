@@ -19,16 +19,19 @@ npm run build
 ## Environment
 
 ```env
-NEXT_PUBLIC_CHAT_API_ORIGIN=https://chat.capitalist.net
+NEXT_PUBLIC_CHAT_API_ORIGIN=
+CHAT_DEV_PROXY_TARGET=https://chat.capitalist.net
 ```
 
-The browser client posts directly to:
+By default the browser client posts to same-origin:
 
 ```text
-${NEXT_PUBLIC_CHAT_API_ORIGIN}/room
+/room
 ```
 
-Localhost requests to the production origin are currently blocked by browser CORS. The direct browser client needs either an allowed deployment origin or CORS enabled for the chosen backend origin.
+During `next dev`, `/room` is proxied to `CHAT_DEV_PROXY_TARGET`, which defaults to `https://chat.capitalist.net`. This avoids browser CORS during local testing.
+
+For a static production export, set `NEXT_PUBLIC_CHAT_API_ORIGIN` if the deployed origin does not provide its own `/room` proxy.
 
 ## Stack
 

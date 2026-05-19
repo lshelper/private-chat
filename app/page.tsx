@@ -166,7 +166,7 @@ export default function Home() {
         </form>
 
         <section className="space-y-3 border-t border-[var(--line)] pt-5 text-sm">
-          <InfoRow label="Backend" value={chat.apiOrigin} />
+          <InfoRow label="Backend" value={chat.apiOrigin || "same-origin proxy"} />
           <InfoRow label="Endpoint" value="/room" />
           <InfoRow label="Session" value={chat.sessionId || "none"} />
           <InfoRow label="Server key" value={shortHash(chat.serverPublicKey, 14, 8)} />
