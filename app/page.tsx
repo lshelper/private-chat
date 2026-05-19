@@ -1,7 +1,7 @@
 "use client";
 
-import { Alert, Button, Chip, Input, TextArea } from "@heroui/react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { Alert, Button, Chip, Input, Switch, TextArea } from "@heroui/react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import {
@@ -54,6 +54,7 @@ export default function Home() {
   const [keySize, setKeySize] = useState("256");
   const [draft, setDraft] = useState("");
   const [mobileView, setMobileView] = useState<MobileView>("room");
+  const [autoScroll, setAutoScroll] = useState(true);
   const busy =
     chat.status === "generating-key" ||
     chat.status === "key-exchange" ||
@@ -215,18 +216,28 @@ export default function Home() {
       </aside>
 
       <section className="chat-panel flex min-h-[60svh] flex-col">
-        <header className="flex min-h-16 items-center justify-between border-b border-[var(--line)] bg-[color:var(--panel)]/80 px-5 backdrop-blur">
+        <header className="flex min-h-16 items-center justify-between gap-4 border-b border-[var(--line)] bg-[color:var(--panel)]/80 px-5 backdrop-blur">
           <div>
             <p className="text-xs font-bold uppercase text-[var(--muted)]">Room</p>
             <h2 className="text-lg font-black">{chat.activeRoom || "Комната не выбрана"}</h2>
           </div>
-          <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
-            <ShieldCheck size={16} />
-            RSA PKCS#1 v1.5
+          <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-[var(--muted)]">
+            <Switch
+              aria-label="Автоскролл сообщений"
+              isSelected={autoScroll}
+              size="sm"
+              onChange={setAutoScroll}
+            >
+              Автоскролл
+            </Switch>
+            <span className="flex items-center gap-2">
+              <ShieldCheck size={16} />
+              RSA PKCS#1 v1.5
+            </span>
           </div>
         </header>
 
-        <ChatTranscript messages={chat.messages} />
+        <ChatTranscript autoScroll={autoScroll} messages={chat.messages} />
 
         <form className="shrink-0 border-t border-[var(--line)] bg-[color:var(--panel)]/80 px-4 pt-4 pb-6" onSubmit={submitMessage}>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
@@ -349,9 +360,27 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ChatTranscript({ messages }: { messages: ChatMessage[] }) {
+function ChatTranscript({ autoScroll, messages }: { autoScroll: boolean; messages: ChatMessage[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const latestMessageId = messages.at(-1)?.id;
+
+  useEffect(() => {
+    if (!autoScroll || !scrollRef.current) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: messages.length > 1 ? "smooth" : "auto",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [autoScroll, latestMessageId, messages.length]);
+
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
       {messages.length === 0 ? (
         <div className="flex h-full min-h-72 items-center justify-center text-center text-[var(--muted)]">
           <div>
