@@ -18,6 +18,26 @@ POST https://chat.capitalist.net/room
 
 Заявленное end-to-end шифрование реализовано клиентским RSA: браузер генерирует RSA-ключ, сервер возвращает свой public key, пароль комнаты шифруется серверным public key, сообщения шифруются отдельно public key каждого получателя.
 
+## Планируемый UI stack
+
+Для статического UI-прототипа в этом репозитории выбран современный Next.js stack:
+
+- Next.js через `create-next-app@latest`, App Router, TypeScript.
+- Static export через `output: "export"`; проект не должен зависеть от backend/API routes.
+- React актуальной стабильной ветки, устанавливается и фиксируется вместе с Next.js.
+- Tailwind CSS для layout, spacing, typography, responsive states и визуальной системы.
+- `lucide-react` для иконок.
+- Framer Motion только для сдержанных transitions: вход сообщений, переключение protocol inspector, изменение статуса сессии.
+- Без shadcn/ui и тяжелого UI-kit на старте; интерфейс собирается как кастомная рабочая поверхность чата.
+
+Версии библиотек должны ставиться как latest на момент реализации и фиксироваться lockfile. Перед сдачей UI-проекта нужно проверить установленные версии и выполнить production build.
+
+Криптография в UI:
+
+- Legacy observed mode: визуализировать найденную схему `RSA + PKCS#1 v1.5`, direct RSA message blocks, client key size `256`, server key size `1024`.
+- Modern recommended mode: демонстрировать современную схему на Web Crypto API: RSA-OAEP 3072/4096 для обмена ключом и AES-GCM 256 для сообщений; HKDF/PBKDF2 использовать только там, где это явно нужно сценарию.
+- UI по умолчанию не должен отправлять реальные запросы в production `chat.capitalist.net`; это статический protocol visualizer и реконструкция интерфейса.
+
 ## Публичные assets
 
 Главная страница:
@@ -385,4 +405,3 @@ modulus=$(openssl rsa -in "$tmp" -noout -modulus 2>/dev/null | sed 's/^Modulus=/
 payload=$(printf '{"publicKey":"%s*010001","type":"KEY"}' "$modulus")
 curl -i --max-time 20 -H 'Content-Type: application/json' --data "$payload" https://chat.capitalist.net/room
 ```
-
