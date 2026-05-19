@@ -16,6 +16,8 @@ POST https://chat.capitalist.net/room
 
 Подробный контракт всех `type`-операций и `.http` примеры вынесены в [`endpoints.md`](./endpoints.md).
 
+Дополнительный разбор legacy backend jar, включая lifecycle комнат, скрытые операции `JOIN`/`CHECKALIVE` и подтвержденную server-side crypto-логику, вынесен в [`investchat-jar-analysis.md`](./investchat-jar-analysis.md).
+
 Операция выбирается JSON-полем `type`. WebSocket не обнаружен: клиент использует обычный HTTP polling через jQuery `$.post`.
 
 Заявленное end-to-end шифрование реализовано клиентским RSA: браузер генерирует RSA-ключ, сервер возвращает свой public key, пароль комнаты шифруется серверным public key, сообщения шифруются отдельно public key каждого получателя.

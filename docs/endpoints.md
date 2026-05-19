@@ -1,21 +1,37 @@
 # chat.capitalist.net endpoints
 
-Документ описывает публично наблюдаемый HTTP-контракт legacy-чата. Исходников backend нет, поэтому поля и семантика ниже восстановлены по production frontend assets, пассивным HTTP-проверкам и текущей реализации клиента.
+Документ описывает HTTP-контракт legacy-чата. Поля и семантика восстановлены по production frontend assets, пассивным HTTP-проверкам, текущей реализации клиента и байткод-анализу `oldsource/chat-main/back/InvestChat.jar`.
 
 ## Общая схема
 
-У backend фактически один рабочий endpoint:
+У backend фактически один рабочий API endpoint:
 
 ```http
 POST https://chat.capitalist.net/room
 Content-Type: application/json
 ```
 
-`GET /room` и `OPTIONS /room` в ходе исследования возвращали `403`; рабочая маршрутизация multiplexed через JSON-поле `type`.
+`GET /room` и `OPTIONS /room` в ходе production-исследования возвращали `403`; рабочая маршрутизация multiplexed через JSON-поле `type`. В jar подтвержден Grizzly handler для `/room`, который обрабатывает JSON из request body. `/` обслуживает статический frontend.
 
 Для локальной разработки этот проект ходит на same-origin `/room`, а `next dev` проксирует запросы на `CHAT_DEV_PROXY_TARGET`, по умолчанию `https://chat.capitalist.net`.
 
 ## Форматы данных
+
+### Operations
+
+Подтвержденные `type`:
+
+```text
+KEY
+CREATE
+JOIN
+LEFT
+GET
+PUBLISH
+CHECKALIVE
+```
+
+Production frontend использует `KEY`, `CREATE`, `GET`, `PUBLISH`, `LEFT`. `JOIN` и `CHECKALIVE` есть в backend jar, но в текущем UI не используются.
 
 ### Public key
 
@@ -89,6 +105,8 @@ Observed response:
 }
 ```
 
+Backend генерирует `sessionId` как 8-символьную строку из символов client public key и сохраняет маппинг `sessionId -> client_public_key`.
+
 Ошибки:
 
 ```json
@@ -100,7 +118,7 @@ Observed response:
 
 ## CREATE
 
-Назначение: создать комнату или войти в существующую комнату.
+Назначение: создать комнату или войти в существующую комнату. В backend jar операция работает как create-or-join: если комнаты нет, она создается; если есть, сверяется decrypted room info.
 
 Request:
 
@@ -137,9 +155,39 @@ Known error:
 
 В клиенте это трактуется как неверный пароль или недоступная комната.
 
+## JOIN
+
+Назначение: войти в уже существующую комнату без create-if-missing. Операция подтверждена в jar, но текущий production frontend ее не использует.
+
+Request:
+
+```json
+{
+  "type": "JOIN",
+  "room": "<encoded_room>",
+  "roomEncryptedPassword": "<encrypted_capitalist_room_password>",
+  "userName": "<encoded_user_name>",
+  "publicKey": "<client_public_key_hex>*010001"
+}
+```
+
+Success response shape:
+
+```json
+{
+  "success": true,
+  "operation": {
+    "type": "JOIN",
+    "sessionId": "<new_session_id>"
+  }
+}
+```
+
+Если комнаты нет, backend возвращает application error `No such room available`.
+
 ## GET
 
-Назначение: long-polling-like опрос новых событий и сообщений комнаты. Legacy frontend опрашивал примерно раз в 5 секунд.
+Назначение: polling новых событий и сообщений комнаты. Legacy frontend опрашивал примерно раз в 5 секунд.
 
 Request:
 
@@ -168,6 +216,8 @@ Observed success response shape:
   }
 }
 ```
+
+Важная backend-семантика: `GET` возвращает и очищает очередь сообщений текущего пользователя. Повторный `GET` не вернет уже вычитанные сообщения.
 
 Known `messageType` values:
 
@@ -248,6 +298,8 @@ Request:
 
 Обычное сообщение отправляется отдельным элементом `messages[]` для каждого получателя, потому что шифруется public key-ом конкретного участника.
 
+Backend берет отправителя из `sessionId -> publicKey -> room user`, а получателя из `messages[].publicKey`.
+
 Observed success response shape:
 
 ```json
@@ -287,6 +339,43 @@ Observed success response shape:
   "success": true,
   "operation": {}
 }
+```
+
+## CHECKALIVE
+
+Назначение: явно обновить/проверить alive-состояние пользователя. Операция подтверждена в jar, но production frontend обычно обновляет alive marker через регулярный `GET`.
+
+Request:
+
+```json
+{
+  "type": "CHECKALIVE",
+  "room": "<encoded_room>",
+  "roomEncryptedPassword": "<encrypted_capitalist_room_password>",
+  "sessionId": "<session_id_from_KEY>"
+}
+```
+
+Success response shape:
+
+```json
+{
+  "success": true,
+  "operation": {
+    "type": "CHECKALIVE",
+    "sessionId": "<session_id_from_KEY>"
+  }
+}
+```
+
+## Backend lifecycle notes
+
+Комнаты, пользователи и очереди сообщений хранятся только в памяти процесса.
+
+```text
+room lifetime: 24 hours
+user alive timeout: 60 seconds since last GET
+cleanup job: every 1 minute
 ```
 
 ## .http примеры
