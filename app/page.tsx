@@ -413,7 +413,9 @@ function ParticipantsPanel({
           <UsersRound size={16} />
           Участники
         </h3>
-        <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-bold">{total}</span>
+        <span className="rounded-full bg-[color:var(--foreground)] px-2 py-0.5 text-xs font-bold text-[color:var(--background)]">
+          {total}
+        </span>
       </div>
 
       <div className="space-y-2">
