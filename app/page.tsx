@@ -269,7 +269,7 @@ export default function Home() {
 
       <aside className="panel right-panel flex flex-col overflow-hidden">
         <ParticipantsPanel activeUsername={chat.activeUsername} participants={chat.participants} />
-        <ProtocolInspector events={chat.events} />
+        <ProtocolInspector autoScroll={autoScroll} events={chat.events} />
       </aside>
     </main>
   );
@@ -479,11 +479,28 @@ function ParticipantRow({ name, suffix }: { name: string; suffix: string }) {
   );
 }
 
-function ProtocolInspector({ events }: { events: ProtocolEvent[] }) {
+function ProtocolInspector({ autoScroll, events }: { autoScroll: boolean; events: ProtocolEvent[] }) {
+  const scrollRef = useRef<HTMLElement>(null);
   const latest = useMemo(() => events.slice(0, 24), [events]);
+  const latestEventId = latest[0]?.id;
+
+  useEffect(() => {
+    if (!autoScroll || !scrollRef.current) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({
+        top: 0,
+        behavior: latest.length > 1 ? "smooth" : "auto",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [autoScroll, latest.length, latestEventId]);
 
   return (
-    <section className="min-h-0 flex-1 overflow-y-auto p-5">
+    <section ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-5">
       <h3 className="mb-4 flex items-center gap-2 text-sm font-black uppercase">
         <Radio size={16} />
         Protocol
