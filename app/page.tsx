@@ -110,8 +110,12 @@ export default function Home() {
       return;
     }
 
-    setDraft("");
-    await chat.publish(text);
+    try {
+      await chat.publish(text);
+      setDraft("");
+    } catch {
+      // useSecureChat records the publish error; keep the draft so it can be retried.
+    }
   }
 
   return (
@@ -199,7 +203,11 @@ export default function Home() {
               isDisabled={chat.connected || busy}
               selectedKey={keySize}
               variant="secondary"
-              onSelectionChange={(key) => setKeySize(String(key))}
+              onSelectionChange={(key) => {
+                if (key !== null) {
+                  setKeySize(String(key));
+                }
+              }}
             >
               <Select.Trigger>
                 <Select.Value />

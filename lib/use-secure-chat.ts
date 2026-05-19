@@ -321,43 +321,54 @@ export function useSecureChat() {
         return;
       }
 
-      setMessages((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          at: Date.now(),
-          username: usernameRef.current,
-          text,
-          me: true,
-        },
-      ]);
-
       if (participants.length === 0) {
-        return;
+        const message = "Некому отправить сообщение: в комнате нет других участников";
+        setError(message);
+        addSystemMessage(message);
+        throw new Error(message);
       }
 
-      const response = await send<GenericResponse>({
-        type: "PUBLISH",
-        room: encodeUnsafe(roomRef.current),
-        roomEncryptedPassword: encryptRoomPassword(
-          serverPublicKeyRef.current,
-          roomRef.current,
-          passwordRef.current,
-        ),
-        messages: participants.map((participant) => ({
-          roomName: roomRef.current,
-          publicKey: participant.publicKey,
-          encryptedMessage: encryptMessage(participant.publicKey, text),
-          date: new Date().toISOString(),
-        })),
-        sessionId: sessionIdRef.current,
-      });
+      try {
+        const response = await send<GenericResponse>({
+          type: "PUBLISH",
+          room: encodeUnsafe(roomRef.current),
+          roomEncryptedPassword: encryptRoomPassword(
+            serverPublicKeyRef.current,
+            roomRef.current,
+            passwordRef.current,
+          ),
+          messages: participants.map((participant) => ({
+            roomName: roomRef.current,
+            publicKey: participant.publicKey,
+            encryptedMessage: encryptMessage(participant.publicKey, text),
+            date: new Date().toISOString(),
+          })),
+          sessionId: sessionIdRef.current,
+        });
 
-      if (!response.success) {
-        throw new Error(response.errorMessage || "PUBLISH failed");
+        if (!response.success) {
+          throw new Error(response.errorMessage || "PUBLISH failed");
+        }
+
+        setError("");
+        setMessages((current) => [
+          ...current,
+          {
+            id: crypto.randomUUID(),
+            at: Date.now(),
+            username: usernameRef.current,
+            text,
+            me: true,
+          },
+        ]);
+      } catch (caught) {
+        const message = caught instanceof Error ? caught.message : "PUBLISH failed";
+        setError(message);
+        addSystemMessage(message);
+        throw caught;
       }
     },
-    [connected, participants, send],
+    [addSystemMessage, connected, participants, send],
   );
 
   const leave = useCallback(async () => {
