@@ -44,6 +44,21 @@ Backend target:
 - Значение по умолчанию для production-like режима: `https://chat.capitalist.net`.
 - Endpoint вычисляется как `${NEXT_PUBLIC_CHAT_API_ORIGIN}/room`.
 - Для локальных/тестовых стендов домен можно переопределить без изменения кода.
+- При запуске с `localhost` production backend сейчас блокирует browser `fetch` по CORS: для прямого клиента нужен разрешенный origin или CORS-настройка на backend/Cloudflare.
+
+Фактически установленные версии UI stack:
+
+```text
+next: 16.2.6
+react: 19.2.6
+react-dom: 19.2.6
+tailwindcss: 4.3.0
+framer-motion: 12.39.0
+lucide-react: 1.16.0
+node-forge: 1.4.0
+typescript: 6.0.3
+eslint: 10.4.0
+```
 
 ## Публичные assets
 
