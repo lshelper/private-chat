@@ -229,10 +229,12 @@ export default function Home() {
         <ChatTranscript messages={chat.messages} />
 
         <form className="shrink-0 border-t border-[var(--line)] bg-[color:var(--panel)]/80 p-4" onSubmit={submitMessage}>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
             <TextArea
-              className="min-h-11 flex-1 resize-none"
+              className="h-11 max-h-11 min-h-11 resize-none overflow-y-auto"
               fullWidth
+              rows={1}
+              style={{ height: 44, maxHeight: 44, minHeight: 44 }}
               value={draft}
               disabled={!chat.connected}
               onChange={(event) => setDraft(event.target.value)}
@@ -243,7 +245,7 @@ export default function Home() {
               }}
               placeholder={chat.connected ? "Сообщение" : "Войдите в комнату"}
             />
-            <Button className="self-stretch" isDisabled={!chat.connected || !draft.trim()} type="submit" variant="primary">
+            <Button className="h-11 min-h-11" isDisabled={!chat.connected || !draft.trim()} type="submit" variant="primary">
               <Send size={17} />
               <span className="hidden sm:inline">Отправить</span>
             </Button>
