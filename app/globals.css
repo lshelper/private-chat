@@ -11,6 +11,17 @@
   --danger: #b33d32;
 }
 
+.dark {
+  --background: #0f1512;
+  --foreground: #edf5ef;
+  --panel: #141d18;
+  --muted: #9ca8a0;
+  --line: #27332c;
+  --accent: #52b97a;
+  --accent-strong: #7ad59a;
+  --danger: #f17164;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -54,7 +65,7 @@ select:focus-visible {
 
 .panel {
   border-right: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--panel);
   backdrop-filter: blur(12px);
 }
 
@@ -66,15 +77,15 @@ select:focus-visible {
 .field {
   width: 100%;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--panel);
   border-radius: 8px;
   padding: 10px 11px;
   color: var(--foreground);
 }
 
 .field:disabled {
-  background: #f0f2ef;
-  color: #8b918d;
+  background: color-mix(in srgb, var(--panel) 82%, var(--line));
+  color: var(--muted);
 }
 
 .btn {
@@ -101,12 +112,12 @@ select:focus-visible {
 
 .btn-secondary {
   border-color: var(--line);
-  background: #fff;
+  background: var(--panel);
 }
 
 .btn-secondary:hover:not(:disabled) {
   border-color: #b9c4bb;
-  background: #f7faf7;
+  background: color-mix(in srgb, var(--panel) 88%, var(--line));
 }
 
 .btn:disabled {

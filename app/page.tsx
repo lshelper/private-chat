@@ -1,16 +1,20 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { Alert, Button, Chip, Input, TextArea } from "@heroui/react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTheme } from "next-themes";
 import {
   CircleAlert,
   DoorOpen,
   KeyRound,
   Loader2,
   LockKeyhole,
+  Moon,
   Radio,
   Send,
   ShieldCheck,
+  Sun,
   UsersRound,
 } from "lucide-react";
 import { shortHash } from "@/lib/chat-codec";
@@ -29,14 +33,14 @@ const statusLabels: Record<ChatStatus, string> = {
 };
 
 const statusTone: Record<ChatStatus, string> = {
-  idle: "bg-zinc-200 text-zinc-700",
-  "generating-key": "bg-amber-100 text-amber-800",
-  "key-exchange": "bg-amber-100 text-amber-800",
-  joining: "bg-amber-100 text-amber-800",
-  connected: "bg-emerald-100 text-emerald-800",
-  reconnecting: "bg-orange-100 text-orange-800",
-  leaving: "bg-zinc-200 text-zinc-700",
-  error: "bg-red-100 text-red-800",
+  idle: "default",
+  "generating-key": "warning",
+  "key-exchange": "warning",
+  joining: "warning",
+  connected: "success",
+  reconnecting: "warning",
+  leaving: "default",
+  error: "danger",
 };
 
 export default function Home() {
@@ -95,17 +99,25 @@ export default function Home() {
             </div>
           </div>
 
-          <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold ${statusTone[chat.status]}`}>
-            {busy ? <Loader2 className="animate-spin" size={14} /> : <Radio size={14} />}
-            {statusLabels[chat.status]}
+          <div className="flex items-center justify-between gap-3">
+            <Chip
+              color={statusTone[chat.status] as "default" | "warning" | "success" | "danger"}
+              size="sm"
+              variant="soft"
+            >
+              {busy ? <Loader2 className="animate-spin" size={14} /> : <Radio size={14} />}
+              {statusLabels[chat.status]}
+            </Chip>
+            <ThemeToggle />
           </div>
         </header>
 
         <form className="space-y-4" onSubmit={submitLogin}>
           <Field label="Ваше имя">
-            <input
+            <Input
               autoComplete="username"
               className="field"
+              variant="secondary"
               value={username}
               disabled={chat.connected || busy}
               onChange={(event) => setUsername(event.target.value)}
@@ -113,9 +125,10 @@ export default function Home() {
           </Field>
 
           <Field label="Комната">
-            <input
+            <Input
               autoComplete="off"
               className="field"
+              variant="secondary"
               value={room}
               disabled={chat.connected || busy}
               onChange={(event) => setRoom(event.target.value)}
@@ -124,9 +137,10 @@ export default function Home() {
           </Field>
 
           <Field label="Пароль">
-            <input
+            <Input
               autoComplete="current-password"
               className="field"
+              variant="secondary"
               value={password}
               disabled={chat.connected || busy}
               onChange={(event) => setPassword(event.target.value)}
@@ -149,19 +163,20 @@ export default function Home() {
           </Field>
 
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-primary" disabled={!canLogin} type="submit">
+            <Button fullWidth isDisabled={!canLogin} type="submit" variant="primary">
               <KeyRound size={16} />
               Войти
-            </button>
-            <button
-              className="btn btn-secondary"
-              disabled={!chat.connected && chat.status !== "error"}
+            </Button>
+            <Button
+              fullWidth
+              isDisabled={!chat.connected && chat.status !== "error"}
               type="button"
+              variant="outline"
               onClick={chat.leave}
             >
               <DoorOpen size={16} />
               Выйти
-            </button>
+            </Button>
           </div>
         </form>
 
@@ -173,15 +188,17 @@ export default function Home() {
         </section>
 
         {chat.error ? (
-          <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
-            <CircleAlert className="mt-0.5 shrink-0" size={16} />
-            <span>{chat.error}</span>
-          </div>
+          <Alert status="danger">
+            <Alert.Indicator>
+              <CircleAlert size={16} />
+            </Alert.Indicator>
+            <Alert.Description>{chat.error}</Alert.Description>
+          </Alert>
         ) : null}
       </aside>
 
       <section className="flex min-h-[60svh] flex-col">
-        <header className="flex min-h-16 items-center justify-between border-b border-[var(--line)] bg-white/72 px-5 backdrop-blur">
+        <header className="flex min-h-16 items-center justify-between border-b border-[var(--line)] bg-[color:var(--panel)]/80 px-5 backdrop-blur">
           <div>
             <p className="text-xs font-bold uppercase text-[var(--muted)]">Room</p>
             <h2 className="text-lg font-black">{chat.activeRoom || "Комната не выбрана"}</h2>
@@ -194,10 +211,11 @@ export default function Home() {
 
         <ChatTranscript messages={chat.messages} />
 
-        <form className="border-t border-[var(--line)] bg-white/80 p-4" onSubmit={submitMessage}>
+        <form className="border-t border-[var(--line)] bg-[color:var(--panel)]/80 p-4" onSubmit={submitMessage}>
           <div className="flex gap-2">
-            <textarea
-              className="field min-h-11 flex-1 resize-none"
+            <TextArea
+              className="min-h-11 flex-1 resize-none"
+              fullWidth
               value={draft}
               disabled={!chat.connected}
               onChange={(event) => setDraft(event.target.value)}
@@ -208,10 +226,10 @@ export default function Home() {
               }}
               placeholder={chat.connected ? "Сообщение" : "Войдите в комнату"}
             />
-            <button className="btn btn-primary self-stretch" disabled={!chat.connected || !draft.trim()} type="submit">
+            <Button className="self-stretch" isDisabled={!chat.connected || !draft.trim()} type="submit" variant="primary">
               <Send size={17} />
               <span className="hidden sm:inline">Отправить</span>
-            </button>
+            </Button>
           </div>
         </form>
       </section>
@@ -221,6 +239,30 @@ export default function Home() {
         <ProtocolInspector events={chat.events} />
       </aside>
     </main>
+  );
+}
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = resolvedTheme === "dark";
+
+  return (
+    <Button
+      aria-label={mounted && isDark ? "Включить светлую тему" : "Включить темную тему"}
+      isIconOnly
+      size="sm"
+      type="button"
+      variant="outline"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+    >
+      {mounted && isDark ? <Sun size={16} /> : <Moon size={16} />}
+    </Button>
   );
 }
 
@@ -265,7 +307,7 @@ function ChatTranscript({ messages }: { messages: ChatMessage[] }) {
                 transition={{ duration: 0.18 }}
               >
                 {message.system ? (
-                  <div className="rounded-full bg-zinc-200 px-3 py-1 text-xs font-bold text-zinc-700">
+                  <div className="rounded-full bg-[color:var(--line)] px-3 py-1 text-xs font-bold text-[color:var(--muted)]">
                     {message.text}
                   </div>
                 ) : (
@@ -273,7 +315,7 @@ function ChatTranscript({ messages }: { messages: ChatMessage[] }) {
                     className={`max-w-[74%] rounded-lg border px-3 py-2 ${
                       message.me
                         ? "border-emerald-700 bg-emerald-700 text-white"
-                        : "border-[var(--line)] bg-white"
+                        : "border-[var(--line)] bg-[color:var(--panel)]"
                     }`}
                   >
                     <div className="mb-1 flex items-center gap-2 text-xs font-bold opacity-75">
@@ -331,7 +373,7 @@ function ParticipantsPanel({
 
 function ParticipantRow({ name, suffix }: { name: string; suffix: string }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+    <div className="flex items-center justify-between gap-2 rounded-lg bg-[color:var(--panel)] px-3 py-2 text-sm">
       <span className="truncate font-bold">{name}</span>
       <span className="mono shrink-0 text-xs text-[var(--muted)]">{suffix}</span>
     </div>
@@ -353,7 +395,7 @@ function ProtocolInspector({ events }: { events: ProtocolEvent[] }) {
           <p className="text-sm text-[var(--muted)]">Запросы появятся после входа в комнату.</p>
         ) : (
           latest.map((event) => (
-            <details key={event.id} className="rounded-lg border border-[var(--line)] bg-white p-3 text-sm">
+            <details key={event.id} className="rounded-lg border border-[var(--line)] bg-[color:var(--panel)] p-3 text-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
                 <span className="flex items-center gap-2 font-black">
                   <span
