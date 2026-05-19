@@ -34,8 +34,8 @@ POST https://chat.capitalist.net/room
 
 Криптография в UI:
 
-- Legacy observed mode: визуализировать найденную схему `RSA + PKCS#1 v1.5`, direct RSA message blocks, client key size `256`, server key size `1024`.
-- Modern recommended mode: демонстрировать современную схему на Web Crypto API: RSA-OAEP 3072/4096 для обмена ключом и AES-GCM 256 для сообщений; HKDF/PBKDF2 использовать только там, где это явно нужно сценарию.
+- UI должен повторять backend-compatible legacy protocol: `RSA + PKCS#1 v1.5`, direct RSA message blocks, client key size `256`, server key size `1024`.
+- Шифрование не меняется, так как backend остается прежним. Современные схемы вроде `RSA-OAEP + AES-GCM` можно упоминать только в документации рисков/рекомендаций, но не реализовывать как рабочий режим UI.
 - UI по умолчанию не должен отправлять реальные запросы в production `chat.capitalist.net`; это статический protocol visualizer и реконструкция интерфейса.
 
 ## Публичные assets
