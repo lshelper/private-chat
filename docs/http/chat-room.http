@@ -1,0 +1,98 @@
+### chat.capitalist.net legacy room API
+### Use this file with VS Code REST Client, JetBrains HTTP Client, or compatible tools.
+### Most values below are placeholders. Generate real RSA keys and encrypted fields before sending CREATE/GET/PUBLISH/LEFT.
+
+@origin = https://chat.capitalist.net
+@roomEndpoint = {{origin}}/room
+
+@clientPublicKey = <client_public_key_hex>*010001
+@sessionId = <session_id_from_KEY>
+@encodedRoom = <legacy_base64_room_with_padding_count>
+@encodedUserName = <legacy_base64_user_name_with_padding_count>
+@roomEncryptedPassword = <rsa_hex_encrypt_of_capitalist_room_password>
+@recipientPublicKey = <recipient_public_key>
+@encryptedMessage = <recipient_specific_rsa_base64_message>
+
+### KEY - open session and fetch server public key
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "KEY",
+  "publicKey": "{{clientPublicKey}}"
+}
+
+### CREATE - create or join room
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "CREATE",
+  "room": "{{encodedRoom}}",
+  "roomEncryptedPassword": "{{roomEncryptedPassword}}",
+  "userName": "{{encodedUserName}}",
+  "publicKey": "{{clientPublicKey}}",
+  "sessionId": "{{sessionId}}"
+}
+
+### GET - poll room messages and membership events
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "GET",
+  "room": "{{encodedRoom}}",
+  "roomEncryptedPassword": "{{roomEncryptedPassword}}",
+  "publicKey": "{{clientPublicKey}}",
+  "sessionId": "{{sessionId}}"
+}
+
+### PUBLISH - send one recipient-specific encrypted message
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "PUBLISH",
+  "room": "{{encodedRoom}}",
+  "roomEncryptedPassword": "{{roomEncryptedPassword}}",
+  "messages": [
+    {
+      "roomName": "<plain_room_name>",
+      "publicKey": "{{recipientPublicKey}}",
+      "encryptedMessage": "{{encryptedMessage}}",
+      "date": "2026-05-19T10:00:00.000Z"
+    }
+  ],
+  "sessionId": "{{sessionId}}"
+}
+
+### PUBLISH - service event: typing
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "PUBLISH",
+  "room": "{{encodedRoom}}",
+  "roomEncryptedPassword": "{{roomEncryptedPassword}}",
+  "messages": [
+    {
+      "roomName": "<plain_room_name>",
+      "publicKey": "{{recipientPublicKey}}",
+      "encryptedMessage": "user:typing",
+      "date": "2026-05-19T10:00:00.000Z"
+    }
+  ],
+  "sessionId": "{{sessionId}}"
+}
+
+### LEFT - leave room
+POST {{roomEndpoint}}
+Content-Type: application/json
+
+{
+  "type": "LEFT",
+  "room": "{{encodedRoom}}",
+  "roomEncryptedPassword": "{{roomEncryptedPassword}}",
+  "publicKey": "{{clientPublicKey}}",
+  "sessionId": "{{sessionId}}"
+}
