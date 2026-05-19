@@ -10,6 +10,7 @@ import {
   KeyRound,
   Loader2,
   LockKeyhole,
+  MessageSquareText,
   Moon,
   Radio,
   Send,
@@ -20,6 +21,8 @@ import {
 import { shortHash } from "@/lib/chat-codec";
 import { useSecureChat } from "@/lib/use-secure-chat";
 import type { ChatMessage, ChatStatus, Participant, ProtocolEvent } from "@/types/chat";
+
+type MobileView = "room" | "chat" | "protocol";
 
 const statusLabels: Record<ChatStatus, string> = {
   idle: "Не подключено",
@@ -50,6 +53,7 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [keySize, setKeySize] = useState("256");
   const [draft, setDraft] = useState("");
+  const [mobileView, setMobileView] = useState<MobileView>("room");
   const busy =
     chat.status === "generating-key" ||
     chat.status === "key-exchange" ||
@@ -57,6 +61,12 @@ export default function Home() {
     chat.status === "leaving";
 
   const canLogin = username.trim() && room.trim() && !busy && !chat.connected;
+
+  useEffect(() => {
+    if (chat.connected) {
+      setMobileView("chat");
+    }
+  }, [chat.connected]);
 
   function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,8 +96,15 @@ export default function Home() {
   }
 
   return (
-    <main className="app-shell">
-      <aside className="panel flex flex-col gap-6 p-5">
+    <main className="app-shell" data-mobile-view={mobileView}>
+      <MobileNavigation
+        activeView={mobileView}
+        connected={chat.connected}
+        onChange={setMobileView}
+        protocolCount={chat.events.length}
+      />
+
+      <aside className="panel sidebar-panel flex flex-col gap-6 p-5">
         <header className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-900 text-white">
@@ -172,7 +189,7 @@ export default function Home() {
               isDisabled={!chat.connected && chat.status !== "error"}
               type="button"
               variant="outline"
-              onClick={chat.leave}
+              onPress={chat.leave}
             >
               <DoorOpen size={16} />
               Выйти
@@ -197,7 +214,7 @@ export default function Home() {
         ) : null}
       </aside>
 
-      <section className="flex min-h-[60svh] flex-col">
+      <section className="chat-panel flex min-h-[60svh] flex-col">
         <header className="flex min-h-16 items-center justify-between border-b border-[var(--line)] bg-[color:var(--panel)]/80 px-5 backdrop-blur">
           <div>
             <p className="text-xs font-bold uppercase text-[var(--muted)]">Room</p>
@@ -242,6 +259,52 @@ export default function Home() {
   );
 }
 
+function MobileNavigation({
+  activeView,
+  connected,
+  onChange,
+  protocolCount,
+}: {
+  activeView: MobileView;
+  connected: boolean;
+  onChange: (view: MobileView) => void;
+  protocolCount: number;
+}) {
+  return (
+    <nav className="mobile-nav border-b border-[var(--line)] bg-[color:var(--panel)] p-3">
+      <div className="grid grid-cols-3 gap-2">
+        <Button
+          size="sm"
+          type="button"
+          variant={activeView === "room" ? "primary" : "outline"}
+          onPress={() => onChange("room")}
+        >
+          <KeyRound size={15} />
+          Room
+        </Button>
+        <Button
+          size="sm"
+          type="button"
+          variant={activeView === "chat" ? "primary" : "outline"}
+          onPress={() => onChange("chat")}
+        >
+          <MessageSquareText size={15} />
+          Chat
+        </Button>
+        <Button
+          size="sm"
+          type="button"
+          variant={activeView === "protocol" ? "primary" : "outline"}
+          onPress={() => onChange("protocol")}
+        >
+          <Radio size={15} />
+          {connected ? protocolCount : "Log"}
+        </Button>
+      </div>
+    </nav>
+  );
+}
+
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -259,7 +322,7 @@ function ThemeToggle() {
       size="sm"
       type="button"
       variant="outline"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onPress={() => setTheme(isDark ? "light" : "dark")}
     >
       {mounted && isDark ? <Sun size={16} /> : <Moon size={16} />}
     </Button>

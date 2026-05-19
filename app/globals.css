@@ -55,12 +55,17 @@ select:focus-visible {
 
 .app-shell {
   min-height: 100svh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(280px, 360px);
   background:
     linear-gradient(90deg, rgba(20, 32, 24, 0.04) 1px, transparent 1px),
     linear-gradient(180deg, rgba(20, 32, 24, 0.035) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+.mobile-nav {
+  display: none;
 }
 
 .panel {
@@ -143,6 +148,8 @@ select:focus-visible {
   .app-shell {
     display: flex;
     flex-direction: column;
+    min-height: 100dvh;
+    background-size: 36px 36px;
   }
 
   .panel,
@@ -151,7 +158,27 @@ select:focus-visible {
     border-bottom: 1px solid var(--line);
   }
 
+  .mobile-nav {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .sidebar-panel,
+  .chat-panel,
   .right-panel {
+    display: none !important;
+    min-height: calc(100dvh - 65px);
+  }
+
+  .app-shell[data-mobile-view="room"] .sidebar-panel,
+  .app-shell[data-mobile-view="chat"] .chat-panel,
+  .app-shell[data-mobile-view="protocol"] .right-panel {
     display: flex !important;
+  }
+
+  .chat-panel {
+    min-height: calc(100dvh - 65px);
   }
 }
