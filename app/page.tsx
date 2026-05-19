@@ -223,13 +223,16 @@ export default function Home() {
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3 text-sm text-[var(--muted)]">
             <Switch
-              aria-label="Автоскролл сообщений"
+              aria-label={autoScroll ? "Выключить автоскролл сообщений" : "Включить автоскролл сообщений"}
               isSelected={autoScroll}
               size="sm"
               onChange={setAutoScroll}
             >
-              Автоскролл
+              {autoScroll ? "Автоскролл вкл" : "Автоскролл выкл"}
             </Switch>
+            <Chip color={autoScroll ? "success" : "default"} size="sm" variant="soft">
+              {autoScroll ? "Вкл" : "Выкл"}
+            </Chip>
             <span className="flex items-center gap-2">
               <ShieldCheck size={16} />
               RSA PKCS#1 v1.5
