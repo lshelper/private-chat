@@ -228,7 +228,7 @@ export default function Home() {
 
         <ChatTranscript messages={chat.messages} />
 
-        <form className="border-t border-[var(--line)] bg-[color:var(--panel)]/80 p-4" onSubmit={submitMessage}>
+        <form className="shrink-0 border-t border-[var(--line)] bg-[color:var(--panel)]/80 p-4" onSubmit={submitMessage}>
           <div className="flex gap-2">
             <TextArea
               className="min-h-11 flex-1 resize-none"
