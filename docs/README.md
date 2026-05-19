@@ -36,7 +36,14 @@ POST https://chat.capitalist.net/room
 
 - UI должен повторять backend-compatible legacy protocol: `RSA + PKCS#1 v1.5`, direct RSA message blocks, client key size `256`, server key size `1024`.
 - Шифрование не меняется, так как backend остается прежним. Современные схемы вроде `RSA-OAEP + AES-GCM` можно упоминать только в документации рисков/рекомендаций, но не реализовывать как рабочий режим UI.
-- UI по умолчанию не должен отправлять реальные запросы в production `chat.capitalist.net`; это статический protocol visualizer и реконструкция интерфейса.
+
+Backend target:
+
+- UI должен сразу отправлять реальные запросы в backend `chat.capitalist.net`.
+- Базовый домен backend должен быть env-настройкой, например `NEXT_PUBLIC_CHAT_API_ORIGIN`.
+- Значение по умолчанию для production-like режима: `https://chat.capitalist.net`.
+- Endpoint вычисляется как `${NEXT_PUBLIC_CHAT_API_ORIGIN}/room`.
+- Для локальных/тестовых стендов домен можно переопределить без изменения кода.
 
 ## Публичные assets
 
