@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Chip, Input, Switch, TextArea } from "@heroui/react";
+import { Alert, Button, Chip, Input, ListBox, ListBoxItem, Select, Switch, TextArea } from "@heroui/react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
@@ -45,6 +45,12 @@ const statusTone: Record<ChatStatus, string> = {
   leaving: "default",
   error: "danger",
 };
+
+const keySizeOptions = [
+  { id: "256", label: "256 bit legacy default" },
+  { id: "512", label: "512 bit" },
+  { id: "1024", label: "1024 bit" },
+];
 
 export default function Home() {
   const chat = useSecureChat();
@@ -168,16 +174,28 @@ export default function Home() {
           </Field>
 
           <Field label="RSA key size">
-            <select
-              className="field"
-              value={keySize}
-              disabled={chat.connected || busy}
-              onChange={(event) => setKeySize(event.target.value)}
+            <Select
+              aria-label="RSA key size"
+              fullWidth
+              isDisabled={chat.connected || busy}
+              selectedKey={keySize}
+              variant="secondary"
+              onSelectionChange={(key) => setKeySize(String(key))}
             >
-              <option value="256">256 bit legacy default</option>
-              <option value="512">512 bit</option>
-              <option value="1024">1024 bit</option>
-            </select>
+              <Select.Trigger>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover>
+                <ListBox>
+                  {keySizeOptions.map((option) => (
+                    <ListBoxItem key={option.id} id={option.id} textValue={option.label}>
+                      {option.label}
+                    </ListBoxItem>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           </Field>
 
           <div className="grid grid-cols-2 gap-2">
